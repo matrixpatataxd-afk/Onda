@@ -1,34 +1,93 @@
-🌊 Onda – Música libre, sin anuncios y a tu manera.
+# 🌊 ONDA
+Tu música. Tu espacio. Sin interrupciones.
 
-Onda es un reproductor de música gratuito, moderno y de código abierto, creado para ofrecer una experiencia musical sencilla, cómoda y sin interrupciones.
+Onda es un reproductor musical gratuito que ofrece una alternativa moderna a las plataformas tradicionales de streaming.
 
-Inspirado en plataformas como Spotify, pero con una filosofía diferente: aquí tu música es tuya. Sin anuncios, sin suscripciones y sin complicaciones.
+Con una interfaz intuitiva, un diseño minimalista y una experiencia libre de publicidad, Onda permite gestionar, organizar y disfrutar de tu propia biblioteca musical.
 
-🎵 ¿Qué ofrece Onda?
+# ✨ CARACTERÍSTICAS PRINCIPALES
+🎵 Biblioteca musical
 
-🎧 Tu propia biblioteca: sube tus canciones y crea tu colección musical.
-❤️ Favoritos: guarda las canciones que más te gustan.
-📂 Playlists: organiza tu música en listas personalizadas.
-🔍 Buscador: encuentra fácilmente tus canciones dentro de tu biblioteca.
-🎶 Reproductor integrado: disfruta de controles de reproducción, volumen, reproducción aleatoria y repetición.
-🌙 Diseño moderno: una interfaz oscura, limpia y agradable a la vista.
-🚫 Sin anuncios: escucha tu música sin interrupciones publicitarias.
-🆓 Gratis y libre: disfruta de una experiencia musical sin pagar suscripciones.
+Importa, administra y reproduce tus propias canciones.
 
-💾 Tu música permanece contigo
+# 📂 Listas de reproducción
 
-Las canciones que subes se guardan localmente en el almacenamiento de tu navegador. Esto significa que no necesitas subirlas a un servidor para conservar tu biblioteca.
+Organiza tu música mediante playlists personalizadas.
 
-Importante: si borras los datos del navegador, también se eliminarán las canciones almacenadas en él. Por eso, ten cuidado antes de limpiar los datos de navegación.
+# ❤️ Sistema de favoritos
 
-📱 Próximamente en más plataformas
+Guarda y accede rápidamente a tus canciones preferidas.
 
-Onda busca llegar a más dispositivos:
+# 🔍 Buscador integrado
 
-Android 🤖
-iOS (iPhone y iPad) 🍎
-PC 💻
+Encuentra fácilmente cualquier canción de tu biblioteca.
 
-Onda es un proyecto desarrollado con ayuda de Claude, creado con ganas de ofrecer una alternativa musical diferente.
+# 🎧 Reproductor multimedia
 
-Onda: tu música, tu espacio, sin interrupciones. 🌊
+Controles de reproducción, pausa, volumen, repetición y reproducción aleatoria.
+
+# 🌙 Interfaz moderna
+
+Diseño oscuro, minimalista y pensado para ofrecer una experiencia visual agradable.
+
+# 🚫 Sin publicidad
+
+Disfruta de tu música sin interrupciones publicitarias.
+
+# 🆓 Acceso gratuito
+
+Sin suscripciones ni pagos obligatorios para utilizar el reproductor.
+
+# 💾 ALMACENAMIENTO Y PRIVACIDAD
+
+Onda utiliza almacenamiento local del navegador para conservar las canciones importadas y la información de tu biblioteca musical.
+
+Esto permite mantener tu colección musical en el propio dispositivo sin necesidad de cargar los archivos a un servidor externo.
+
+# IMPORTANTE: Si eliminas los datos del sitio o del navegador, puedes perder las canciones y la información almacenada localmente. Conserva siempre copias de tus archivos originales.
+# 🖥️ DISPONIBILIDAD Y COMPATIBILIDAD
+
+Onda busca expandirse a diferentes plataformas para ofrecer una experiencia accesible desde distintos dispositivos.
+
+Plataforma	Estado
+🌐 Web	Disponible
+🤖 Android	En desarrollo
+🍎 iOS / iPadOS	Próximamente
+💻 PC / Windows	Próximamente
+🛠️ DESARROLLO
+
+Onda es un proyecto independiente desarrollado con asistencia de Claude, enfocado en ofrecer una experiencia musical gratuita, funcional y visualmente atractiva.
+
+El desarrollo continúa con pruebas, optimizaciones y mejoras de compatibilidad.
+
+# 🚧 ESTADO DEL PROYECTO
+
+Actualmente, la versión web permite importar canciones, gestionar bibliotecas y reproducir música.
+
+Se continúa trabajando en mejorar la experiencia móvil. En Android, el control de volumen todavía presenta algunos inconvenientes que están pendientes de ajuste.
+
+# 🗺️ ROADMAP
+Interfaz web inicial.
+Biblioteca musical.
+Importación de canciones.
+Sistema de favoritos.
+Listas de reproducción.
+Reproductor multimedia.
+Optimización para Android.
+Aplicación para Android.
+Aplicación para iOS.
+Versión de escritorio para PC.
+# 🎯 NUESTRA FILOSOFÍA
+
+Creemos que disfrutar de tu propia música debería ser sencillo.
+
+Sin publicidad invasiva.
+Sin suscripciones obligatorias.
+Sin complicaciones innecesarias.
+
+Solo tu música y una experiencia diseñada para disfrutarla.
+
+# 🌊 ONDA
+Tu música. Tu espacio. Sin interrupciones.
+
+Un proyecto independiente, gratuito y en constante evolución.
