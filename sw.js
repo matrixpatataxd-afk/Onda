@@ -1,6 +1,6 @@
-// Sube este número (onda-v3, onda-v4...) cada vez que subas cambios.
+// Sube este número (onda-v4, onda-v5...) cada vez que subas cambios.
 // Es lo que hace aparecer el aviso "Hay una versión nueva" a quien tenga la app abierta.
-const V = 'onda-v2';
+const V = 'onda-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
