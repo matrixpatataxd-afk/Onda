@@ -17,6 +17,8 @@ body{margin:0;font:14px system-ui,sans-serif}
 [hidden]{display:none!important}
 img{max-width:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--ph,84px) + 28px);z-index:70;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;background:var(--panel2);color:var(--fg);border:1px solid var(--accent);border-radius:20px;padding:8px 8px 8px 18px;width:max-content;max-width:calc(100% - 32px)}
+.upd .btn{padding:7px 14px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -766,9 +768,24 @@ init();
 })();
 </script>
 
+<div class="upd" id="upd" role="status" hidden><span>Hay una versión nueva de Onda</span><button class="btn pri" id="updBtn" type="button">Actualizar</button><button class="btn" id="updX" type="button">Después</button></div>
 <script>
 if('serviceWorker' in navigator){
-  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  var hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(hadCtl){var b=document.getElementById('upd');if(b)b.hidden=false}
+  });
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      var chk=function(){try{reg.update()}catch(e){}};
+      setInterval(chk,1800000);
+      document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()});
+    }).catch(function(){});
+  });
+  document.addEventListener('click',function(e){
+    if(e.target.id==='updBtn')location.reload();
+    if(e.target.id==='updX')document.getElementById('upd').hidden=true;
+  });
 }
 </script>
 </body>
