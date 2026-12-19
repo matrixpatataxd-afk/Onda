@@ -224,6 +224,8 @@ input[type=range]::-moz-range-track{background:transparent}
 .lyoff{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lyoff output{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
 .ll[data-i]{cursor:pointer}
+.lynote{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.lynote b{font-weight:600}
 .lytap{position:sticky;top:0;z-index:2;background:var(--panel2);padding:4px 0 10px;display:flex;flex-direction:column;gap:8px}
 .lytap .big{padding:16px;font-size:17px;border-radius:14px}
 .lytap .row2{display:flex;gap:8px;flex-wrap:wrap}
@@ -1077,6 +1079,11 @@ function renderLy(){
   }
   if(has&&ly.parsed){
     var P=ly.parsed;
+    if(!LS.get('onda.lyhint',0)||!P.synced){
+      h+=P.synced
+        ?'<div class="lynote" role="note"><span><b>¿La letra no va con la canción?</b> Toca la línea que estás oyendo y se sincroniza sola. También puedes ajustarla con los botones al final.</span><button class="btn" data-ly="hide" type="button">Entendido</button></div>'
+        :'<div class="lynote" role="note"><span><b>Esta letra no se mueve sola.</b> Puedes sincronizarla tú con el botón al final: tocas cada línea cuando suena.</span><button class="btn" data-ly="tapgo" type="button">Sincronizar ahora</button></div>';
+    }
     h+=P.synced
       ?P.lines.map(function(l,i){return '<p class="ll" data-i="'+i+'">'+(esc(l.text)||'···')+'</p>'}).join('')
       :P.lines.map(function(l){return l.text?'<p class="ll">'+esc(l.text)+'</p>':'<p class="ll gap"></p>'}).join('');
@@ -1164,7 +1171,8 @@ $('#lyBody').addEventListener('click',function(e){
     lySearch(q.t,q.a,t,false);
   }
   else if(a==='pick'){var r=ly.results&&ly.results[+b.dataset.i];if(r)applyResult(r,t.id)}
-  else if(a==='tap'){tapStart()}
+  else if(a==='tap'||a==='tapgo'){tapStart()}
+  else if(a==='hide'){LS.set('onda.lyhint',1);var nt=$('#lyBody .lynote');if(nt)nt.remove()}
   else if(a==='mark'){tapMark()}
   else if(a==='tundo'){var T=ly.tap;if(T&&T.stamps.length){T.stamps.pop();var d=T.stamps.length?T.stamps[T.stamps.length-1]:0;audio.currentTime=Math.max(0,d-1);tapUpdate()}}
   else if(a==='tcancel'){ly.tap=null;ly.mode='view';renderLy()}
