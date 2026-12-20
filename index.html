@@ -1021,7 +1021,7 @@ function openBgSheet(){
    +'<p class="bgmsg" id="bkMsg" role="status"></p>'
    +'<div class="sact"><button class="btn only-img" id="bgReset" type="button">Quitar imagen</button><button class="btn pri" data-close="1" type="button">Listo</button></div></div>';
   sheet.hidden=false;
-  bgSheetSync();bkMsg(bkLastText());
+  bgSheetSync();bkMsg(bkLastText()+(isAppWebView()&&!nativeSaver()?' Esta app no puede guardar copias: falta instalar la versión nueva de Android.':''));
   sheet.onclick=function(e){
     if(e.target===sheet||e.target.closest('[data-close]')){closeSheet();return}
     var sw=e.target.closest('[data-acc]');
@@ -1330,19 +1330,49 @@ function onTrackSync(){
 var BK_MAGIC=new TextEncoder().encode('ONDABK01');
 function bkMsg(s){var m=$('#bkMsg');if(m)m.textContent=s||''}
 function bkBusy(on){['bkExport','bkImport'].forEach(function(id){var b=$('#'+id);if(b)b.disabled=on})}
-async function bkDeliver(blob,name){
+function isAppWebView(){
+  var C=window.Capacitor;
+  return !!((C&&C.isNativePlatform&&C.isNativePlatform())||/; wv\)/.test(navigator.userAgent));
+}
+function nativeSaver(){
+  var C=window.Capacitor;
+  try{
+    if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('OndaSave')){
+      var P=C.registerPlugin('OndaSave');
+      return {
+        start:function(n){return P.start({name:n}).then(function(r){return !!(r&&r.ok)})},
+        chunk:function(d){return P.chunk({data:d}).then(function(r){return !!(r&&r.ok)})},
+        end:function(){return P.end().then(function(r){return !!(r&&r.ok)})},
+        abort:function(){return P.abort().then(function(){return true},function(){return false})}
+      };
+    }
+  }catch(e){}
   var N=window.OndaNative;
-  if(N&&N.start){
-    if(!N.start(name)){bkMsg('No se pudo crear el archivo en Descargas.');return false}
+  if(N&&N.start)return {
+    start:function(n){return Promise.resolve(N.start(n))},
+    chunk:function(d){return Promise.resolve(N.chunk(d))},
+    end:function(){return Promise.resolve(N.end())},
+    abort:function(){return Promise.resolve(N.abort())}
+  };
+  return null;
+}
+async function bkDeliver(blob,name){
+  var N=nativeSaver();
+  if(N){
+    if(!(await N.start(name))){bkMsg('No se pudo crear el archivo en Descargas.');return false}
     var CH=512*1024;
     for(var o=0;o<blob.size;o+=CH){
       var u=new Uint8Array(await blob.slice(o,o+CH).arrayBuffer()),bin='';
       for(var i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
-      if(!N.chunk(btoa(bin))){N.abort();bkMsg('Se cortó al guardar. Revisa que haya espacio en el celular.');return false}
+      if(!(await N.chunk(btoa(bin)))){await N.abort();bkMsg('Se cortó al guardar. Revisa que haya espacio en el celular.');return false}
       bkMsg('Guardando… '+Math.round(o/blob.size*100)+'%');
     }
-    N.end();
+    if(!(await N.end())){bkMsg('No se pudo terminar de guardar el archivo.');return false}
     return 'Listo. Quedó en la carpeta Descargas con el nombre '+name+'.';
+  }
+  if(isAppWebView()){
+    bkMsg('Esta versión de la app de Android no puede guardar copias. Instala la versión más reciente desde Releases.');
+    return false;
   }
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=name;a.style.display='none';
