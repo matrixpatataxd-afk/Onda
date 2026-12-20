@@ -60,9 +60,6 @@ No instalas nada: entra a https://matrixpatataxd-afk.github.io/Onda/. En Chrome,
 
 ## Hecho por
 
-- **Idea, diseño del producto y pruebas:** José Luis "Chino".
-- **Código:** escrito con la ayuda de [Claude](https://claude.ai) (Anthropic).
-
-Proyecto personal, hecho con cariño.
+**José Luis "Chino"**, junto con [Claude](https://claude.ai) (Anthropic). Proyecto personal, hecho con cariño.
 
 Si encuentras un error o tienes una idea, abre un *issue* en este repositorio.
