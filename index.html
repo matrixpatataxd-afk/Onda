@@ -248,6 +248,7 @@ input[type=range]::-moz-range-track{background:transparent}
 .lyr.full .lynote{align-items:center;text-align:center}
 .lyr.full .lyctl{display:flex;justify-content:center;align-items:center;gap:22px;padding:8px 0 18px}
 .lyr.full .lyp{width:52px;height:52px;border-radius:50%;background:#fff;color:#111}
+@media (hover:none) and (pointer:coarse){#volIco,#vol{display:none!important}}
 .swrow{display:flex;gap:12px;flex-wrap:wrap;padding:2px 0 6px}
 .sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .sw[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:2px}
@@ -478,7 +479,8 @@ var coverBg=function(t){var cu=coverUrlOf(t);if(cu)return 'background:url('+cu+'
 var view={t:'all'};
 var query='';
 var order=[],pos=-1,curId=null,playing=false,shuffle=false,repeat=0;
-var audio=new Audio();audio.preload='auto';audio.volume=savedVol;
+var touchOnly=!!(window.matchMedia&&matchMedia('(hover:none) and (pointer:coarse)').matches);
+var audio=new Audio();audio.preload='auto';audio.volume=touchOnly?1:savedVol;
 
 function baseList(){
   var l;
