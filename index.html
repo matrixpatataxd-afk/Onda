@@ -1021,7 +1021,7 @@ function openBgSheet(){
    +'<p class="bgmsg" id="bkMsg" role="status"></p>'
    +'<div class="sact"><button class="btn only-img" id="bgReset" type="button">Quitar imagen</button><button class="btn pri" data-close="1" type="button">Listo</button></div></div>';
   sheet.hidden=false;
-  bgSheetSync();bkMsg(bkLastText()+(isAppWebView()&&!nativeSaver()?' Esta app no puede guardar copias: falta instalar la versión nueva de Android.':''));
+  bgSheetSync();bkMsg(bkLastText()+(isAppWebView()&&!nativeSaver()?' Esta app no puede guardar copias: falta instalar el APK nuevo ('+nativeDiag()+').':''));
   sheet.onclick=function(e){
     if(e.target===sheet||e.target.closest('[data-close]')){closeSheet();return}
     var sw=e.target.closest('[data-acc]');
@@ -1334,19 +1334,23 @@ function isAppWebView(){
   var C=window.Capacitor;
   return !!((C&&C.isNativePlatform&&C.isNativePlatform())||/; wv\)/.test(navigator.userAgent));
 }
+function nativeDiag(){
+  var C=window.Capacitor,names=[];
+  try{names=Object.keys((C&&C.Plugins)||{})}catch(e){}
+  return 'diagnóstico: capacitor='+(C?'sí':'no')+', plugins='+(names.join(',')||'ninguno')+', interfaz='+(window.OndaNative?'sí':'no');
+}
 function nativeSaver(){
-  var C=window.Capacitor;
+  var C=window.Capacitor,P=null;
   try{
-    if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable('OndaSave')){
-      var P=C.registerPlugin('OndaSave');
-      return {
-        start:function(n){return P.start({name:n}).then(function(r){return !!(r&&r.ok)})},
-        chunk:function(d){return P.chunk({data:d}).then(function(r){return !!(r&&r.ok)})},
-        end:function(){return P.end().then(function(r){return !!(r&&r.ok)})},
-        abort:function(){return P.abort().then(function(){return true},function(){return false})}
-      };
-    }
-  }catch(e){}
+    if(C&&C.Plugins&&C.Plugins.OndaSave&&typeof C.Plugins.OndaSave.start==='function')P=C.Plugins.OndaSave;
+    else if(C&&typeof C.registerPlugin==='function'&&C.isPluginAvailable&&C.isPluginAvailable('OndaSave'))P=C.registerPlugin('OndaSave');
+  }catch(e){P=null}
+  if(P)return {
+    start:function(n){return P.start({name:n}).then(function(r){return !!(r&&r.ok)})},
+    chunk:function(d){return P.chunk({data:d}).then(function(r){return !!(r&&r.ok)})},
+    end:function(){return P.end().then(function(r){return !!(r&&r.ok)})},
+    abort:function(){return P.abort().then(function(){return true},function(){return false})}
+  };
   var N=window.OndaNative;
   if(N&&N.start)return {
     start:function(n){return Promise.resolve(N.start(n))},
@@ -1359,7 +1363,9 @@ function nativeSaver(){
 async function bkDeliver(blob,name){
   var N=nativeSaver();
   if(N){
-    if(!(await N.start(name))){bkMsg('No se pudo crear el archivo en Descargas.');return false}
+    var started=false;
+    try{started=await N.start(name)}catch(e){bkMsg('La app no pudo abrir Descargas ('+((e&&e.message)||'error')+'). '+nativeDiag());return false}
+    if(!started){bkMsg('No se pudo crear el archivo en Descargas. Revisa los permisos y el espacio del celular.');return false}
     var CH=512*1024;
     for(var o=0;o<blob.size;o+=CH){
       var u=new Uint8Array(await blob.slice(o,o+CH).arrayBuffer()),bin='';
@@ -1371,7 +1377,7 @@ async function bkDeliver(blob,name){
     return 'Listo. Quedó en la carpeta Descargas con el nombre '+name+'.';
   }
   if(isAppWebView()){
-    bkMsg('Esta versión de la app de Android no puede guardar copias. Instala la versión más reciente desde Releases.');
+    bkMsg('Esta app de Android no puede guardar copias todavía. Instala el APK más reciente desde Releases. ('+nativeDiag()+')');
     return false;
   }
   var a=document.createElement('a');
