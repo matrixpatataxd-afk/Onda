@@ -210,6 +210,83 @@ input[type=range]::-moz-range-track{background:transparent}
   .pinfo .cover{width:38px;height:38px}
   #vol,.volico{display:none}
 }
+
+/* ===== Celular: menú inferior, mini reproductor y pantalla completa ===== */
+.tabbar,.lchips,#backPl,.ptop{display:none}
+.plr{display:flex;align-items:center;gap:14px;width:100%;padding:8px 10px;border-radius:10px;background:none;border:0;color:var(--fg);text-align:left;cursor:pointer}
+.plr:hover{background:var(--hover)}
+.plic{width:50px;height:50px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;color:var(--accent);flex:none}
+.plt{display:flex;flex-direction:column;min-width:0}
+.plt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plt i{font-style:normal;color:var(--muted);font-size:13px}
+@media (max-width:760px){
+  .app{grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"main" "player" "tabs";gap:6px;padding-block:8px}
+  .side{display:none}
+  .now{display:none!important}
+  .top{padding:6px 10px 2px}
+  .lchips{display:flex;gap:8px;padding:6px 12px 2px;overflow-x:auto;flex:none}
+  .lchips[hidden]{display:none}
+  .lchip{flex:none;border:0;border-radius:999px;background:var(--panel2);color:var(--fg);padding:7px 14px;font-weight:500;cursor:pointer}
+  .lchip[aria-current="true"]{background:var(--accent);color:var(--accent-ink)}
+  .vhead{gap:8px 10px;align-items:center;padding:10px 14px 4px}
+  .vhead h1{flex:1 1 calc(100% - 52px);min-width:0;font-size:28px}
+  #backPl{display:grid}#backPl[hidden]{display:none}
+  .vhead #vcount{flex:1 1 auto;font-size:13px}
+  .vhead .txt,.vhead .btn{font-size:13px}
+  .vhead #playAll{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+  .vhead #shufAll{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+  .ib{width:40px;height:40px}
+  .rmain{padding:7px 4px;gap:12px}
+  .rmain .cover{width:50px;height:50px}
+  .rt b{font-size:15px}
+  .idx{display:none}
+  .row{padding:1px 4px;grid-template-columns:minmax(0,1fr) auto auto}
+  .row>:nth-child(5){display:none}
+  .qb .row{grid-template-columns:minmax(0,1fr) auto}
+  .list{padding:2px 6px 10px}
+
+  .tabbar{grid-area:tabs;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-radius:14px;padding:4px 2px max(6px,env(safe-area-inset-bottom,0px))}
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:4px 0;background:none;border:0;border-radius:10px;color:var(--muted);font-size:11px;font-weight:500;cursor:pointer}
+  .tab .ti{display:grid;place-items:center;height:24px}
+  .tab[aria-current="true"]{color:var(--fg)}
+  .tab[aria-current="true"] .ti{color:var(--accent)}
+
+  .player{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"cover meta fav play" "bar bar bar bar";gap:0 10px;padding:8px 10px 6px;align-items:center}
+  .pinfo,.pcenter,.ctrls{display:contents}
+  .ptop,.pright{display:none}
+  #pcover{grid-area:cover;width:46px;height:46px;cursor:pointer}
+  .pinfo .meta{grid-area:meta;cursor:pointer}
+  .pinfo .t{font-size:14px}
+  #pfav{grid-area:fav}
+  #bShuffle,#bPrev,#bNext,#bRepeat{display:none}
+  #bPlay{grid-area:play;width:42px;height:42px}
+  .seek{grid-area:bar;margin-top:6px}
+  .seek span{display:none}
+  #seek{height:3px;pointer-events:none}
+  #seek::-webkit-slider-thumb{width:0;height:0}
+  #seek::-moz-range-thumb{width:0;height:0}
+
+  .app .player.full,.app.hasbg .player.full{position:fixed;inset:0;z-index:30;border-radius:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto auto auto;grid-template-areas:"top top" "cover cover" "meta fav" "bar bar" "ctrls ctrls" "right right";align-items:center;gap:12px 8px;padding:max(8px,env(safe-area-inset-top,0px)) 22px max(18px,env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,color-mix(in srgb,var(--tint,#445) 60%,var(--panel)) 0%,var(--panel) 78%);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .player.full .ptop{grid-area:top;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:13px;letter-spacing:.04em}
+  .player.full .ptop .ptsp{width:40px}
+  .player.full #pcover{grid-area:cover;justify-self:center;align-self:center;width:min(100%,46vh,420px);height:auto;aspect-ratio:1;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.35);cursor:default}
+  .player.full .pinfo .meta{grid-area:meta;cursor:default}
+  .player.full .pinfo .t{font-size:22px;font-weight:700}
+  .player.full .pinfo .a{font-size:15px}
+  .player.full #pfav{grid-area:fav;width:46px;height:46px}
+  .player.full .seek{grid-area:bar;margin:0}
+  .player.full .seek span{display:block}
+  .player.full #seek{height:5px;pointer-events:auto}
+  .player.full #seek::-webkit-slider-thumb{width:16px;height:16px}
+  .player.full #seek::-moz-range-thumb{width:16px;height:16px}
+  .player.full .ctrls{display:flex;grid-area:ctrls;justify-content:space-between;align-items:center;padding:0 2px}
+  .player.full #bShuffle,.player.full #bPrev,.player.full #bNext,.player.full #bRepeat{display:grid;width:48px;height:48px}
+  .player.full #bPlay{width:70px;height:70px}
+  .player.full .pright{display:flex;grid-area:right;justify-content:center;align-items:center;gap:34px}
+  .player.full .pright .ib{width:46px;height:46px}
+
+  .app .queue:not(.full){top:0;left:0;right:0;bottom:0;width:auto;border-radius:0;border:0;z-index:40;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+}
 @media (prefers-reduced-motion:reduce){.eq span{animation:none;height:8px}.queue,.toast{transition:none}.playbtn:hover{transform:none}}
 .bgl,.bgd{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .bgl{opacity:0;transition:opacity .7s ease}
@@ -331,7 +408,8 @@ input[type=range]::-moz-range-track{background:transparent}
       <div class="info"><div class="lbl" id="nlbl">Sonando ahora</div><h2 id="ntitle">Nada sonando</h2><p id="nartist">Elige una canción de la lista</p></div>
       <div class="viz"><canvas id="viz" aria-hidden="true"></canvas></div>
     </section>
-    <div class="vhead"><h1 id="vtitle"></h1><span id="vcount"></span><span class="sp"></span><button class="btn pri" id="playAll" type="button"></button><button class="btn" id="shufAll" type="button"></button><button class="txt neu" id="sortBtn" type="button"></button><button class="txt" id="delPl" hidden>Eliminar playlist</button></div>
+    <div class="lchips" id="chips" role="group" aria-label="Filtrar canciones"><button class="lchip" data-view="all" type="button">Todas</button><button class="lchip" data-view="recent" type="button">Recientes</button><button class="lchip" data-view="top" type="button">Más escuchadas</button></div>
+    <div class="vhead"><button class="ib" id="backPl" type="button" aria-label="Volver a playlists" hidden></button><h1 id="vtitle"></h1><span id="vcount"></span><span class="sp"></span><button class="btn pri" id="playAll" type="button"></button><button class="btn" id="shufAll" type="button"></button><button class="txt neu" id="sortBtn" type="button"></button><button class="txt" id="delPl" hidden>Eliminar playlist</button></div>
     <div class="list" id="list"></div>
   </main>
 
@@ -343,6 +421,7 @@ input[type=range]::-moz-range-track{background:transparent}
   <aside class="queue lyr" id="lyr" aria-label="Letra"><div class="qh"><span>Letra</span><span class="qhb"><button class="ib" id="lyFull" aria-label="Letra en pantalla completa"></button><button class="ib" id="lyClose" aria-label="Cerrar letra"></button></span></div><div class="qb" id="lyBody"></div><div class="lyctl"><button class="ib" id="lyPrev" aria-label="Anterior"></button><button class="ib lyp" id="lyPlay" aria-label="Reproducir o pausar"></button><button class="ib" id="lyNext" aria-label="Siguiente"></button></div></aside>
 
   <footer class="player" id="player">
+    <div class="ptop"><button class="ib" id="pClose" type="button" aria-label="Cerrar pantalla completa"></button><span>Sonando ahora</span><span class="ptsp"></span></div>
     <div class="pinfo">
       <div class="cover" id="pcover"></div>
       <div class="meta"><div class="t" id="ptitle">Nada sonando</div><div class="a" id="partist">Elige una canción</div></div>
@@ -367,6 +446,12 @@ input[type=range]::-moz-range-track{background:transparent}
       <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volumen">
     </div>
   </footer>
+  <nav class="tabbar" id="tabbar" aria-label="Navegación">
+    <button class="tab" data-tab="songs" type="button"><span class="ti"></span><span>Canciones</span></button>
+    <button class="tab" data-tab="fav" type="button"><span class="ti"></span><span>Favoritas</span></button>
+    <button class="tab" data-tab="pls" type="button"><span class="ti"></span><span>Playlists</span></button>
+    <label class="tab" for="file"><span class="ti"></span><span>Subir</span></label>
+  </nav>
 </div>
 
 <div class="sheet" id="sheet" hidden></div>
@@ -384,6 +469,8 @@ var S='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
 var F='fill="currentColor" stroke="none"';
 var P={
   play:'<path '+F+' d="M8 5v14l11-7z"/>',
+  down:'<path '+S+' d="M6 9l6 6 6-6"/>',
+  left:'<path '+S+' d="M15 6l-6 6 6 6"/>',
   clock:'<circle '+S+' cx="12" cy="12" r="9"/><path '+S+' d="M12 7v5l3 2"/>',
   trend:'<path '+S+' d="M4 19V10M10 19V5M16 19v-7M22 19H2"/>',
   pause:'<path '+F+' d="M7 5h4v14H7zM13 5h4v14h-4z"/>',
@@ -536,6 +623,11 @@ function renderSide(){
   navs[3].innerHTML=ic('trend')+'<span class="lg">Más escuchadas</span><span class="sm">Top</span>';
   navs[2].setAttribute('aria-current',view.t==='recent');
   navs[3].setAttribute('aria-current',view.t==='top');
+  var tk=view.t==='fav'?'fav':(view.t==='pls'||view.t==='pl')?'pls':'songs';
+  Array.prototype.forEach.call(document.querySelectorAll('#tabbar [data-tab]'),function(b){b.setAttribute('aria-current',String(b.dataset.tab===tk))});
+  $('#chips').hidden=!(view.t==='all'||view.t==='recent'||view.t==='top');
+  Array.prototype.forEach.call(document.querySelectorAll('.lchip'),function(b){b.setAttribute('aria-current',String(b.dataset.view===view.t))});
+  $('#backPl').hidden=view.t!=='pl';
   navs[0].setAttribute('aria-current',view.t==='all');
   navs[1].setAttribute('aria-current',view.t==='fav');
   $('#plList').innerHTML=playlists.map(function(p){
@@ -559,6 +651,14 @@ function rowHTML(t,i,inQueue){
 }
 
 function renderList(){
+  if(view.t==='pls'){
+    $('#vtitle').textContent='Playlists';
+    $('#vcount').textContent=playlists.length+(playlists.length===1?' playlist':' playlists');
+    $('#sortBtn').hidden=true;$('#delPl').hidden=true;$('#playAll').hidden=true;$('#shufAll').hidden=true;
+    $('#list').innerHTML='<button class="plr nb" type="button" data-newpl="1"><span class="plic">'+ic('plus',22)+'</span><span class="plt"><b>Nueva playlist</b><i>Crea una lista con tus canciones</i></span></button>'
+      +playlists.map(function(pl){var n=pl.ids.filter(byId).length;return '<button class="plr nb" type="button" data-pl="'+pl.id+'"><span class="plic">'+ic('list',22)+'</span><span class="plt"><b>'+esc(pl.name)+'</b><i>'+n+(n===1?' canción':' canciones')+'</i></span></button>'}).join('');
+    return;
+  }
   var l=visible();
   var title=view.t==='all'?'Todas las canciones':view.t==='fav'?'Favoritas':view.t==='recent'?'Escuchadas hace poco':view.t==='top'?'Más escuchadas':((playlists.filter(function(x){return x.id===view.id})[0]||{}).name||'Playlist');
   $('#vtitle').textContent=title;sortLabel();$('#sortBtn').hidden=view.t==='pl'||view.t==='recent'||view.t==='top';
@@ -613,6 +713,8 @@ function syncPlayer(){
   $('#bRepeat').className='ib'+(repeat?' on':'');
   $('#bRepeat').innerHTML=ic(repeat===2?'repeat1':'repeat',20);
   $('#bRepeat').setAttribute('aria-label','Repetir: '+(['desactivado','toda la lista','una canción'][repeat]));
+  $('#player').style.setProperty('--tint',t?'hsl('+t.hue+',55%,40%)':'#445');
+  if(!curId&&npOn)npSet(false);
   onTrackSync();
 }
 function syncAll(){renderSide();renderList();syncPlayer();if($('#queue').classList.contains('open'))renderQueue()}
@@ -833,6 +935,7 @@ function addSheet(id){
   });
   opts.push({label:'Nueva playlist…',run:function(){newPlaylist(id)}});
   if(t.kind==='file')opts.push({label:'Editar título, artista y portada…',run:function(){editSheet(id)}});
+  if(t.kind==='file')opts.push({label:'Quitar de la biblioteca…',run:function(){removeTrack(id)}});
   openSheet({title:'«'+t.title+'»',options:opts});
 }
 function removeTrack(id){
@@ -887,8 +990,12 @@ $('#newPl').addEventListener('click',function(){newPlaylist(null)});
 $('#playAll').addEventListener('click',function(){var l=visible();if(!l.length)return;shuffle=false;LS.set('onda.shuf',false);startPlay(l[0].id,l)});
 $('#shufAll').addEventListener('click',function(){var l=visible();if(!l.length)return;shuffle=true;LS.set('onda.shuf',true);startPlay(l[Math.floor(Math.random()*l.length)].id,l)});
 document.addEventListener('click',function(e){
-  var nb=e.target.closest('.nb');
+  var tb=e.target.closest('#tabbar [data-tab]');
+  if(tb){var k=tb.dataset.tab;view=k==='fav'?{t:'fav'}:k==='pls'?{t:'pls'}:{t:'all'};query='';$('#q').value='';syncAll();$('#list').scrollTop=0;return}
+  if(e.target.closest('#backPl')){view={t:'pls'};syncAll();return}
+  var nb=e.target.closest('.nb,.lchip');
   if(nb){
+    if(nb.dataset.newpl){newPlaylist(null);return}
     if(nb.dataset.view)view={t:nb.dataset.view};
     else if(nb.dataset.pl)view={t:'pl',id:nb.dataset.pl};
     syncAll();
@@ -949,7 +1056,7 @@ $('#main').addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer
 var muteV=0;
 document.addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase();
-  if(e.key==='Escape'){if(!sheet.hidden)closeSheet();else if($('#lyr').classList.contains('full'))lyFullSet(false);else{$('#queue').classList.remove('open');$('#lyr').classList.remove('open');$('#bLyrics').classList.remove('on')}return}
+  if(e.key==='Escape'){if(!sheet.hidden)closeSheet();else if($('#lyr').classList.contains('full'))lyFullSet(false);else if(npOn&&!$('#queue').classList.contains('open')&&!$('#lyr').classList.contains('open')){npSet(false)}else{$('#queue').classList.remove('open');$('#lyr').classList.remove('open');$('#bLyrics').classList.remove('on')}return}
   if(tag==='input'||tag==='textarea'||!sheet.hidden)return;
   if(e.code==='Space'&&tag!=='button'){e.preventDefault();togglePlay()}
   else if(e.shiftKey&&e.key==='ArrowRight'){next(false)}
@@ -1716,6 +1823,10 @@ $('#lyNext').addEventListener('click',function(){$('#bNext').click()});
 $('#lyPlay').addEventListener('click',function(){$('#bPlay').click()});
 
 function setIcons(){
+  var tIc={songs:'lib',fav:'heart',pls:'list'};
+  Array.prototype.forEach.call(document.querySelectorAll('#tabbar [data-tab]'),function(b){b.querySelector('.ti').innerHTML=ic(tIc[b.dataset.tab],22)});
+  $('#tabbar label.tab .ti').innerHTML=ic('up',22);
+  $('#pClose').innerHTML=ic('down',26);$('#backPl').innerHTML=ic('left',24);
   $('#newPl').innerHTML=ic('plus',16);
   $('#playAll').innerHTML=ic('play',16)+'<span class="tx">Reproducir</span>';$('#playAll').setAttribute('aria-label','Reproducir todo');
   $('#shufAll').innerHTML=ic('shuffle',16)+'<span class="tx">Aleatorio</span>';$('#shufAll').setAttribute('aria-label','Reproducir en orden aleatorio');
@@ -1736,7 +1847,28 @@ function setIcons(){
   $('#lyPlay').innerHTML=ic('play',24);
   $('#volIco').innerHTML=ic('vol',18);
 }
-function measure(){document.documentElement.style.setProperty('--ph',$('#player').offsetHeight+'px')}
+function measure(){
+  var ph=npOn?96:$('#player').offsetHeight,tb=$('#tabbar');
+  if(!npOn&&tb&&tb.offsetParent!==null)ph+=tb.offsetHeight+6;
+  document.documentElement.style.setProperty('--ph',ph+'px');
+}
+var mq=window.matchMedia?matchMedia('(max-width:760px)'):{matches:false};
+var npOn=false;
+function npSet(on,fromPop){
+  if(on&&(!curId||!mq.matches))return;
+  if(on===npOn)return;
+  npOn=on;$('#player').classList.toggle('full',on);
+  if(on){try{history.pushState({onda:'np'},'')}catch(e){}}
+  else if(!fromPop){try{if(history.state&&history.state.onda==='np')history.back()}catch(e){}}
+  measure();
+}
+window.addEventListener('popstate',function(){if(npOn)npSet(false,true)});
+if(mq.addEventListener)mq.addEventListener('change',function(){if(!mq.matches&&npOn)npSet(false);measure()});
+$('#player').addEventListener('click',function(e){if(!mq.matches||npOn)return;if(e.target.closest('#pcover,.meta'))npSet(true)});
+$('#pClose').addEventListener('click',function(){npSet(false)});
+var npY=null;
+$('#player').addEventListener('touchstart',function(e){if(!npOn||e.target.closest('input,button'))return;npY=e.touches[0].clientY},{passive:true});
+$('#player').addEventListener('touchend',function(e){if(npY===null)return;var dy=e.changedTouches[0].clientY-npY;npY=null;if(dy>90)npSet(false)},{passive:true});
 window.addEventListener('resize',measure);
 
 async function init(){
