@@ -720,16 +720,35 @@ function syncPlayer(){
 }
 function syncAll(){renderSide();renderList();syncPlayer();if($('#queue').classList.contains('open'))renderQueue()}
 
+function eqFlat(){return eqS.g.every(function(g){return g===0})}
+function ctxKick(){
+  if(!ctx)return;
+  try{
+    if(ctx.state!=='running'){var r=ctx.resume();if(r&&r.catch)r.catch(function(){})}
+  }catch(e){}
+}
 function ensureCtx(){
-  if(ctx){if(ctx.state==='suspended')ctx.resume();return}
+  if(ctx){ctxKick();return}
+  /* El sonido solo pasa por Web Audio si el ecualizador está activo: así los audífonos
+     y el bluetooth funcionan siempre con el audio normal del navegador. */
+  if(eqFlat())return;
   try{
     ctx=new (window.AudioContext||window.webkitAudioContext)();
     var src=ctx.createMediaElementSource(audio);
     analyser=ctx.createAnalyser();analyser.fftSize=128;analyser.smoothingTimeConstant=0.8;
     eqBuild(src);analyser.connect(ctx.destination);
     fdata=new Uint8Array(analyser.frequencyBinCount);
+    ctx.onstatechange=function(){if(!audio.paused)ctxKick()};
+    ctxKick();
   }catch(e){ctx=null;analyser=null}
 }
+try{
+  if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',function(){
+    if(!ctx)return;
+    try{if(ctx.setSinkId){var q=ctx.setSinkId('');if(q&&q.catch)q.catch(function(){})}}catch(e){}
+    ctxKick();
+  });
+}catch(e){}
 var ctx=null,analyser=null,fdata=null;
 var counted=false,resumeAt=0,lastSave=0,lastPos=0;
 function countPlay(){
@@ -857,7 +876,7 @@ function toggleShuffle(){
   syncAll();
 }
 
-audio.addEventListener('play',function(){playing=true;nmPush(false);syncAll()});
+audio.addEventListener('play',function(){playing=true;ctxKick();nmPush(false);syncAll()});
 audio.addEventListener('pause',function(){playing=false;saveLast();nmPush(false);syncAll()});
 audio.addEventListener('seeked',function(){nmPush(false)});
 audio.addEventListener('ratechange',function(){nmPush(false)});
@@ -1836,13 +1855,13 @@ function openEqSheet(){
   sheet.onclick=function(e){
     if(e.target===sheet||e.target.closest('[data-close]')){closeSheet();return}
     var c=e.target.closest('[data-eqp]');
-    if(c){eqS.p=c.dataset.eqp;eqS.g=EQP[eqS.p].slice();eqSave();eqApply();eqSync()}
+    if(c){eqS.p=c.dataset.eqp;eqS.g=EQP[eqS.p].slice();eqSave();if(!eqFlat())ensureCtx();eqApply();eqSync()}
   };
   sheet.oninput=function(e){
     var m=/^eqS(\d)$/.exec(e.target.id||'');if(!m)return;
     eqS.g[+m[1]]=+e.target.value;eqS.p='';
     var same=Object.keys(EQP).filter(function(k){return EQP[k].join()===eqS.g.join()})[0];if(same)eqS.p=same;
-    eqSave();eqApply();eqSync();
+    eqSave();if(!eqFlat())ensureCtx();eqApply();eqSync();
   };
   eqSync();
 }
