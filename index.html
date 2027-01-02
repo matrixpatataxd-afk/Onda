@@ -301,6 +301,38 @@ input[type=range]::-moz-range-track{background:transparent}
 .nvk{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 .nvk b{color:var(--fg);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .nvk p{margin:0}
+
+/* ===== Animaciones, toque y texto ===== */
+html{-webkit-tap-highlight-color:transparent}
+button,label,.row,.tab,.nb{-webkit-tap-highlight-color:transparent}
+@media (hover:none) and (pointer:coarse){
+  .row,.rmain,.tab,.nb,.ib,.btn,.lchip,.chip,.plr,.cover,.vhead,.tabbar,.player .meta,.qh{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+}
+.btn,.ib,.tab,.lchip,.chip,.nb,.plr,.rmain,.playbtn{transition:transform .12s ease,background-color .15s ease,color .15s ease,border-color .15s ease,filter .15s ease,opacity .15s ease}
+.row{transition:background-color .15s ease,transform .12s ease}
+.btn:active,.ib:active,.tab:active,.lchip:active,.chip:active,.nb:active{transform:scale(.93)}
+.playbtn:active{transform:scale(.9)}
+.row:active{background:var(--hover);transform:scale(.99)}
+@media (hover:hover){
+  .btn:hover{border-color:var(--muted)}
+  .btn.pri:hover{filter:brightness(1.08)}
+  .chip:hover,.lchip:hover{filter:brightness(1.12)}
+  .row .cover{transition:transform .18s ease}
+  .row:hover .cover{transform:scale(1.05)}
+}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+.ib.pop svg{animation:pop .35s ease}
+@keyframes sboxIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sbox{animation:sboxIn .18s ease-out}
+.sheet:not([hidden]){animation:fadeIn .15s ease-out}
+@keyframes npUp{from{transform:translateY(28px);opacity:.3}to{transform:none;opacity:1}}
+@media (max-width:760px){.app .player.full{animation:npUp .25s ease-out}}
+.sbox textarea{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:10px 12px;font:inherit;width:100%;resize:vertical;min-height:90px;box-sizing:border-box}
+.sbox textarea:focus{border-color:var(--accent);outline:none}
+.rptname{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rptnote{font-size:12px}
+@media (prefers-reduced-motion:reduce){.btn,.ib,.tab,.lchip,.chip,.nb,.plr,.rmain,.row,.sbox,.sheet,.app .player.full{transition:none!important;animation:none!important}.ib.pop svg{animation:none}}
 @media (prefers-reduced-motion:reduce){.eq span{animation:none;height:8px}.queue,.toast{transition:none}.playbtn:hover{transform:none}}
 .bgl,.bgd{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .bgl{opacity:0;transition:opacity .7s ease}
@@ -922,7 +954,12 @@ $('#pfav').addEventListener('click',function(){if(curId)toggleFav(curId)});
 $('#bQueue').addEventListener('click',function(){var q=$('#queue');q.classList.toggle('open');if(q.classList.contains('open')){renderQueue();$('#lyr').classList.remove('open');$('#bLyrics').classList.remove('on')}});
 $('#qClose').addEventListener('click',function(){$('#queue').classList.remove('open')});
 
-function toggleFav(id){if(favs.has(id))favs.delete(id);else favs.add(id);saveFavs();syncAll()}
+function toggleFav(id){
+  if(favs.has(id))favs.delete(id);else favs.add(id);saveFavs();syncAll();
+  if(favs.has(id)){
+    Array.prototype.forEach.call(document.querySelectorAll('.row[data-id="'+id+'"] [data-act=fav], #pfav'),function(b){b.classList.add('pop');setTimeout(function(){b.classList.remove('pop')},420)});
+  }
+}
 
 var sheet=$('#sheet');
 function closeSheet(){sheet.hidden=true;sheet.innerHTML=''}
@@ -994,6 +1031,11 @@ function editSheet(id){
     }
   };
 }
+function copyText(txt,okMsg){
+  function fb(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(ta);ta.focus();ta.select();var r=document.execCommand('copy');document.body.removeChild(ta);toast(r?okMsg:'No se pudo copiar')}catch(e){toast('No se pudo copiar')}}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast(okMsg)},fb);return}}catch(e){}
+  fb();
+}
 function addSheet(id){
   var t=byId(id);if(!t)return;
   var opts=[{label:'Reproducir a continuación',run:function(){
@@ -1011,6 +1053,7 @@ function addSheet(id){
     }});
   });
   opts.push({label:'Nueva playlist…',run:function(){newPlaylist(id)}});
+  opts.push({label:'Copiar título y artista',run:function(){copyText(t.artist?t.title+' - '+t.artist:t.title,'Copiado')}});
   if(t.kind==='file')opts.push({label:'Editar título, artista y portada…',run:function(){editSheet(id)}});
   if(t.kind==='file')opts.push({label:'Quitar de la biblioteca…',run:function(){removeTrack(id)}});
   openSheet({title:'«'+t.title+'»',options:opts});
@@ -1089,6 +1132,7 @@ $('#list').addEventListener('click',function(e){
   else if(act.dataset.act==='add')addSheet(id);
   else if(act.dataset.act==='del')removeTrack(id);
 });
+$('#list').addEventListener('contextmenu',function(e){var row=e.target.closest('.row');if(!row||!row.dataset.id)return;e.preventDefault();addSheet(row.dataset.id)});
 $('#qBody').addEventListener('click',function(e){
   var row=e.target.closest('.row');if(!row)return;
   pos=+row.dataset.qi;loadCurrent();
@@ -1273,7 +1317,7 @@ function openBgSheet(){
    +'<h3 class="sh">Copia de seguridad</h3><p>Guarda tus canciones, favoritas, playlists y letras en un archivo, y recupéralas en otro celular o computador.</p>'
    +'<div class="bkrow"><button class="btn" id="bkExport" type="button">Guardar copia</button><button class="btn" id="bkImport" type="button">Restaurar copia</button><input type="file" id="bkFile" accept=".onda,application/octet-stream" hidden></div>'
    +'<p class="bgmsg" id="bkMsg" role="status"></p>'
-   +'<h3 class="sh">Acerca de</h3><div class="bkrow"><button class="btn" id="newsOpen" type="button">Novedades…</button></div><p>Onda '+APP_VER+'</p>'
+   +'<h3 class="sh">Acerca de</h3><div class="bkrow"><button class="btn" id="newsOpen" type="button">Novedades…</button>'+(REPORT_HOOK?'<button class="btn" id="rptOpen" type="button">Reportar un problema…</button>':'')+'</div><p>Onda '+APP_VER+'</p>'
    +'<div class="sact"><button class="btn only-img" id="bgReset" type="button">Quitar imagen</button><button class="btn pri" data-close="1" type="button">Listo</button></div></div>';
   sheet.hidden=false;
   bgSheetSync();bkMsg(bkLastText()+(isAppWebView()&&!nativeSaver()?' Esta app no puede guardar copias: falta instalar el APK nuevo ('+nativeDiag()+').':''));
@@ -1282,6 +1326,7 @@ function openBgSheet(){
     var sw=e.target.closest('[data-acc]');
     if(sw){accentKey=sw.dataset.acc;LS.set('onda.accent',accentKey);accentApply();var all=sheet.querySelectorAll('[data-acc]');for(var q=0;q<all.length;q++)all[q].setAttribute('aria-pressed',String(all[q]===sw));return}
     if(e.target.id==='newsOpen'){openNewsSheet(null);return}
+    if(e.target.id==='rptOpen'){openReportSheet();return}
     if(e.target.id==='eqOpen'){openEqSheet();return}
     if(e.target.id==='spOpen'){speedSheet();return}
     if(e.target.id==='bkExport'){bkExport();return}
@@ -1454,7 +1499,7 @@ function renderLy(){
     if(st.src)h+='<p class="lysrc">Letra de '+esc(st.src)+', un servicio comunitario.</p>';
     if(P.synced)h+='<div class="lysync"><p class="lyhint">¿Va adelantada o atrasada? Toca la línea que estás oyendo y se sincroniza, o ajusta con los botones.</p><div class="lyoff"><button class="btn" data-ly="offm" type="button" aria-label="Retrasar la letra medio segundo">−0,5</button><output id="lyOffV"></output><button class="btn" data-ly="offp" type="button" aria-label="Adelantar la letra medio segundo">+0,5</button><button class="btn" data-ly="off0" type="button">Reiniciar</button></div></div>';
     if(!P.synced)h+='<div class="lysync"><p class="lyhint">Esta letra no trae tiempos. Puedes sincronizarla tú: suena la canción y tocas un botón cuando empieza cada línea.</p><button class="btn pri" data-ly="tap" type="button">Sincronizar al ritmo</button></div>';
-    h+='<div class="lyact"><button class="btn" data-ly="search" type="button">Buscar otra</button><button class="btn" data-ly="edit" type="button">Editar</button></div>';
+    h+='<div class="lyact"><button class="btn" data-ly="search" type="button">Buscar otra</button><button class="btn" data-ly="edit" type="button">Editar</button><button class="btn" data-ly="copy" type="button">Copiar letra</button></div>';
     b.innerHTML=h;
     ly.cur=-1;lyOffLbl();lyTick(true);
     return;
@@ -1527,7 +1572,8 @@ $('#lyBody').addEventListener('click',function(e){
   }
   var b=e.target.closest('[data-ly]');if(!b)return;
   var a=b.dataset.ly,t=curId?byId(curId):null;if(!t)return;
-  if(a==='search'){lyStartSearch(t,false)}
+  if(a==='copy'){var cl=ly.parsed&&ly.parsed.lines?ly.parsed.lines.map(function(l){return l.text}).join('\n').trim():'';if(cl)copyText(cl,'Letra copiada');else toast('No hay letra para copiar')}
+  else if(a==='search'){lyStartSearch(t,false)}
   else if(a==='go'){
     var q={t:$('#lyT').value.trim(),a:$('#lyA').value.trim()};
     ly.q=q;
@@ -1882,9 +1928,113 @@ function openEqSheet(){
   eqSync();
 }
 
+/* ---------- Reportar un problema ---------- */
+/* Enlace (webhook) del canal de Discord donde llegan los reportes. Si está vacío, el botón no aparece. */
+var REPORT_HOOK='';
+var errLog=[];
+function logErr(m){try{errLog.push(new Date().toISOString().slice(11,19)+' '+String(m).slice(0,300));if(errLog.length>12)errLog.shift()}catch(e){}}
+window.addEventListener('error',function(e){logErr((e.message||'error')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:''))});
+window.addEventListener('unhandledrejection',function(e){logErr('promesa: '+(e.reason&&e.reason.message||e.reason))});
+function appKind(){
+  var ua=navigator.userAgent;
+  if(isAppWebView())return 'APK Android';
+  if(/Electron/i.test(ua))return 'App de Windows';
+  try{if(matchMedia('(display-mode: standalone)').matches)return 'App instalada (PWA)'}catch(e){}
+  return 'Navegador';
+}
+function diagText(){
+  var t=curId?byId(curId):null;
+  var L=[
+    'Onda '+APP_VER+' (versión interna '+NEWS[0].n+')',
+    'Tipo: '+appKind(),
+    'Navegador: '+navigator.userAgent,
+    'Pantalla: '+screen.width+'x'+screen.height+' · ventana '+innerWidth+'x'+innerHeight+' · x'+(window.devicePixelRatio||1),
+    'Idioma: '+navigator.language+' · en línea: '+navigator.onLine,
+    'Audio: '+(ctx?('Web Audio '+ctx.state):'directo')+' · ecualizador '+(eqFlat()?'plano':eqS.g.join(','))+' · velocidad '+speed+'x · '+(audio.paused?'en pausa':'sonando')+' · error de audio: '+(audio.error?audio.error.code:'no'),
+    'Canción: '+(t?(t.kind+' · '+((t.blob&&t.blob.type)||'formato ?')+' · '+Math.round(t.dur||0)+' s'):'ninguna'),
+    'Biblioteca: '+tracks.length+' canciones · '+playlists.length+' playlists · vista '+view.t,
+    'Nativo: tarjeta de música '+(nmPlugin()?'sí':'no')+' · guardado de copia '+(nativeSaver()?'sí':'no'),
+    'Errores recientes:'
+  ].concat(errLog.length?errLog:['(ninguno)']);
+  return L.join('\n');
+}
+function shrinkShot(file){
+  return new Promise(function(res){
+    var done=false;function fin(v){if(!done){done=true;res(v)}}
+    setTimeout(function(){fin(file.size<7e6?{blob:file,name:'captura.'+((file.type.split('/')[1]||'png').replace('jpeg','jpg'))}:null)},4000);
+    try{
+      var u=URL.createObjectURL(file),im=new Image();
+      im.onload=function(){try{
+        var k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+        var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+        c.toBlob(function(b){fin(b?{blob:b,name:'captura.jpg'}:null)},'image/jpeg',0.85);
+      }catch(e){fin(null)}};
+      im.onerror=function(){fin(null)};
+      im.src=u;
+    }catch(e){fin(null)}
+  });
+}
+function openReportSheet(){
+  sheet.innerHTML='<div class="sbox" id="rptBox" role="dialog" aria-modal="true" aria-label="Reportar un problema"><h2>Reportar un problema</h2>'
+    +'<p>Cuéntanos qué pasó. El mensaje le llega directamente a quien hizo Onda.</p>'
+    +'<textarea id="rptMsg" rows="4" maxlength="1500" placeholder="¿Qué estabas haciendo y qué pasó? ¿Qué esperabas que pasara?" aria-label="Qué pasó"></textarea>'
+    +'<input type="text" id="rptContact" maxlength="80" placeholder="Tu contacto (opcional, por si necesitamos preguntarte)" aria-label="Contacto opcional" autocomplete="off">'
+    +'<label class="btn rptfile">Adjuntar captura (opcional)<input type="file" id="rptFile" accept="image/*" hidden></label><span class="rptname" id="rptName"></span>'
+    +'<p class="rptnote">Se envía tu mensaje, la captura y datos técnicos (versión, aparato y errores recientes). No se envía tu música.</p>'
+    +'<p class="bgmsg" id="rptStatus" role="status"></p>'
+    +'<div class="sact"><button class="btn" data-close="1" type="button">Cancelar</button><button class="btn pri" id="rptSend" type="button">Enviar</button></div></div>';
+  sheet.hidden=false;sheet.oninput=function(e){if(e.target.id==='rptMsg'){var q=$('#rptStatus');if(q)q.textContent=''}};
+  sheet.onclick=function(e){
+    if(e.target===sheet||e.target.closest('[data-close]')){closeSheet();return}
+    if(e.target.id==='rptSend')sendReport();
+  };
+  sheet.onchange=function(e){
+    if(e.target.id==='rptFile'){var f=e.target.files&&e.target.files[0];$('#rptName').textContent=f?f.name:''}
+  };
+  setTimeout(function(){var m=$('#rptMsg');if(m)m.focus()},60);
+}
+async function sendReport(){
+  var st=$('#rptStatus'),btn=$('#rptSend');
+  function say(t){if(st)st.textContent=t}
+  var msg=$('#rptMsg').value.trim(),contact=$('#rptContact').value.trim();
+  if(msg.length<8){say('Cuéntanos un poco más (mínimo 8 letras).');return}
+  var now=Date.now(),log=(LS.get('onda.rpt',[])||[]).filter(function(x){return now-x<3600000});
+  if(log.length&&now-log[log.length-1]<30000){say('Espera unos segundos antes de enviar otro reporte.');return}
+  if(log.length>=5){say('Ya enviaste varios reportes. Inténtalo de nuevo en un rato.');return}
+  if(!REPORT_HOOK){say('El envío de reportes no está disponible ahora.');return}
+  btn.disabled=true;say('Enviando…');
+  try{
+    var fd=new FormData(),diag=diagText();
+    var embed={title:'Reporte de problema · Onda '+APP_VER,description:msg.slice(0,1500),color:15036235,
+      fields:[{name:'Contacto',value:(contact||'(no dejó)').slice(0,200)},{name:'Aparato',value:('Tipo: '+appKind()+'\n'+navigator.userAgent).slice(0,900)}],
+      timestamp:new Date().toISOString()};
+    fd.append('files[0]',new Blob([diag],{type:'text/plain'}),'diagnostico.txt');
+    var f=$('#rptFile').files&&$('#rptFile').files[0];
+    if(f){
+      var sh=await shrinkShot(f);
+      if(sh){fd.append('files[1]',sh.blob,sh.name);embed.image={url:'attachment://'+sh.name}}
+    }
+    fd.append('payload_json',JSON.stringify({username:'Reportes de Onda',allowed_mentions:{parse:[]},embeds:[embed]}));
+    var r=await fetch(REPORT_HOOK,{method:'POST',body:fd});
+    if(!r.ok)throw new Error('http '+r.status);
+    log.push(now);LS.set('onda.rpt',log);
+    say('¡Gracias! Recibimos tu reporte.');
+    setTimeout(function(){if($('#rptBox'))closeSheet()},1800);
+  }catch(e){
+    logErr('reporte: '+(e&&e.message));
+    btn.disabled=false;say('No se pudo enviar. Revisa tu internet e inténtalo de nuevo.');
+  }
+}
+
 /* ---------- Novedades ---------- */
-var APP_VER='1.4';
+var APP_VER='1.5';
 var NEWS=[
+  {v:'1.5',n:21,d:'2 de enero de 2027',
+   items:(REPORT_HOOK?[['nuevo','Reportar un problema: en Ajustes → Reportar un problema puedes mandar un mensaje con captura, y le llega directo a quien hizo Onda.']]:[]).concat([
+    ['nuevo','Mantén presionada una canción (o clic derecho en el PC) para ver sus opciones, incluida la nueva opción Copiar título y artista.'],
+    ['nuevo','Botón Copiar letra en el panel de la letra.'],
+    ['mejora','Animaciones al tocar botones, canciones y corazones. En Android ya no aparece el recuadro azul al tocar.']
+   ])},
   {v:'1.4',n:19,d:'2 de enero de 2027',
    aviso:'Gracias por probar Onda. Si algo falla, cuéntanos qué aparato usas y qué estabas haciendo.',
    items:[
