@@ -1934,11 +1934,14 @@ function newsInit(){
     seen=15;
   }
   if(seen>=cur)return;
-  var tries=0;
+  var tries=0,done=false;
   function go(){
-    if(sheet.hidden){openNewsSheet(seen);return}
-    if(++tries<4)setTimeout(go,6000);
+    if(done)return;
+    var ub=document.getElementById('upd');
+    if(sheet.hidden&&(!ub||ub.hidden)){done=true;openNewsSheet(seen);return}
+    if(++tries<10)setTimeout(go,4000);
   }
+  window.newsRetry=function(){tries=0;go()};
   setTimeout(go,1600);
 }
 
@@ -2044,8 +2047,10 @@ init();
 <script>
 if('serviceWorker' in navigator){
   var hadCtl=!!navigator.serviceWorker.controller;
+  var t0=Date.now();
   navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(hadCtl){var b=document.getElementById('upd');if(b)b.hidden=false}
+    /* La página siempre se descarga nueva al abrirla. Solo avisamos si la app ya llevaba un rato abierta. */
+    if(hadCtl&&Date.now()-t0>20000){var b=document.getElementById('upd');if(b)b.hidden=false}
   });
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js').then(function(reg){
@@ -2056,7 +2061,7 @@ if('serviceWorker' in navigator){
   });
   document.addEventListener('click',function(e){
     if(e.target.id==='updBtn')location.reload();
-    if(e.target.id==='updX')document.getElementById('upd').hidden=true;
+    if(e.target.id==='updX'){document.getElementById('upd').hidden=true;if(window.newsRetry)setTimeout(window.newsRetry,500)}
   });
 }
 </script>
