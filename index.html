@@ -1930,7 +1930,7 @@ function openEqSheet(){
 
 /* ---------- Reportar un problema ---------- */
 /* Enlace (webhook) del canal de Discord donde llegan los reportes. Si está vacío, el botón no aparece. */
-var REPORT_HOOK='';
+var REPORT_HOOK='https://discord.com/api/webhooks/1589010139606818828/k23rG3tj41lGMXNePXnhmh0Tkaf92Jxshf3TWaEXJ53vEDcIRHsYi-1rfFz0d7FYwKr4';
 var errLog=[];
 function logErr(m){try{errLog.push(new Date().toISOString().slice(11,19)+' '+String(m).slice(0,300));if(errLog.length>12)errLog.shift()}catch(e){}}
 window.addEventListener('error',function(e){logErr((e.message||'error')+(e.filename?' @'+String(e.filename).split('/').pop()+':'+e.lineno:''))});
